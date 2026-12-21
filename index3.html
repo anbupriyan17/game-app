@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Racing Simulator 3D</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    background: #080d16;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    color: white;
+    font-weight: bold;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+    background: #111;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    background: linear-gradient(135deg,rgba(5,12,24,.95),rgba(8,15,30,.88));
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.screen.active {
+    display: block;
+}
+
+.header {
+    padding: 25px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #26374d;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #00eaff;
+}
+
+.coins {
+    color: #ffd44f;
+    font-weight: bold;
+}
+
+.menu-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.hero {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background:
+    radial-gradient(ellipse at 75% 50%,#164e72 0%,transparent 60%),
+    linear-gradient(120deg,#102033,#090e18);
+    border: 1px solid #263c55;
+    border-radius: 18px;
+    padding: 35px;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-size: clamp(30px,5vw,65px);
+    line-height: 1.05;
+}
+
+.hero h1 span {
+    color: #00eaff;
+}
+
+.hero p {
+    color: #9eb1c7;
+    margin: 18px 0;
+}
+
+.hero-car {
+    font-size: clamp(90px,15vw,190px);
+    filter: drop-shadow(0 15px 15px #000);
+    animation: float 3s infinite ease-in-out;
+}
+
+@keyframes float {
+    50% { transform: translateY(-12px) rotate(-3deg); }
+}
+
+.primary {
+    background: linear-gradient(100deg,#00bde9,#0079ff);
+    padding: 14px 28px;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px #008cff55;
+}
+
+.secondary {
+    background: #1b2b40;
+    padding: 13px 20px;
+    border: 1px solid #40536d;
+    border-radius: 8px;
+}
+
+.danger {
+    background: #9b2637;
+    padding: 12px 20px;
+    border-radius: 8px;
+}
+
+.section-title {
+    margin: 32px 0 15px;
+    font-size: 19px;
+    letter-spacing: 2px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    gap: 12px;
+}
+
+.card {
+    background: linear-gradient(145deg,#1b2a40,#101a29);
+    border: 1px solid #31435b;
+    padding: 20px 12px;
+    border-radius: 12px;
+    text-align: center;
+    transition: .2s;
+    cursor: pointer;
+}
+
+.card:hover {
+    border-color: #00eaff;
+    transform: translateY(-4px);
+}
+
+.card .icon {
+    font-size: 37px;
+    margin-bottom: 12px;
+}
+
+.card small {
+    display: block;
+    color: #8ca2bb;
+    margin-top: 8px;
+}
+
+.back {
+    margin: 20px 0;
+}
+
+#hud {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hud-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    text-shadow: 0 2px 5px black;
+}
+
+.hud-panel {
+    background: #071525c9;
+    border: 1px solid #00c9ff66;
+    padding: 12px 18px;
+    border-radius: 10px;
+}
+
+.speed {
+    position: absolute;
+    right: 25px;
+    bottom: 100px;
+    font-size: 43px;
+    font-weight: 900;
+    text-align: center;
+    text-shadow: 0 2px 10px black;
+}
+
+.speed small {
+    font-size: 13px;
+    color: #00dfff;
+}
+
+#rpm {
+    color: #00eaff;
+    font-size: 13px;
+}
+
+#nitroBar {
+    width: 130px;
+    height: 8px;
+    background: #26364b;
+    margin-top: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#nitroFill {
+    height: 100%;
+    background: #00eaff;
+    width: 100%;
+}
+
+.controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    pointer-events: auto;
+}
+
+.control-group {
+    display: flex;
+    gap: 12px;
+}
+
+.ctrl {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #12283dcc;
+    border: 2px solid #00dfff;
+    font-size: 23px;
+    touch-action: none;
+}
+
+.ctrl:active {
+    background: #008fbd;
+}
+
+.ctrl.small {
+    width: 55px;
+    height: 55px;
+}
+
+#pauseBtn {
+    pointer-events: auto;
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    background: #12283dcc;
+    border: 1px solid #00dfff;
+    padding: 12px 20px;
+    border-radius: 8px;
+}
+
+.panel {
+    max-width: 750px;
+    margin: 50px auto;
+    padding: 30px;
+    background: #101e30;
+    border: 1px solid #304761;
+    border-radius: 15px;
+}
+
+.panel h2 {
+    color: #00eaff;
+    margin-bottom: 22px;
+}
+
+.panel button {
+    margin: 5px;
+}
+
+.stat {
+    margin: 18px 0;
+    color: #a9bbd0;
+}
+
+.stat strong {
+    color: white;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #00dfff;
+    margin: 12px 0;
+}
+
+select {
+    background: #17283e;
+    color: white;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #38506c;
+}
+
+#toast {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #007ea6;
+    padding: 13px 24px;
+    border-radius: 9px;
+    display: none;
+    z-index: 30;
+}
+
+@media(max-width:600px) {
+    .hero { padding: 20px; }
+    .hero-car { font-size: 85px; }
+    .hero h1 { font-size: 30px; }
+    .card { padding: 13px 5px; }
+    .ctrl { width: 55px; height: 55px; }
+    .speed { right: 15px; bottom: 110px; }
+    .panel { margin: 20px 12px; padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<canvas id="canvas"></canvas>
+</div>
+
+<div id="toast"></div>
+
+<!-- MAIN MENU -->
+
+<div class="screen active" id="mainMenu">
+
+<header class="header">
+    <div class="logo">ULTIMATE RACING</div>
+    <div class="coins">🪙 <span id="coinDisplay">5000</span></div>
+</header>
+
+<div class="menu-container">
+
+<div class="hero">
+    <div>
+        <h1>ULTIMATE<br><span>RACING SIMULATOR</span></h1>
+        <p>Experience the ultimate driving adventure.</p>
+        <button class="primary" onclick="startGame('career')">▶ PLAY NOW</button>
+    </div>
+    <div class="hero-car">🏎️</div>
+</div>
+
+<h3 class="section-title">GAME MODES</h3>
+
+<div class="grid">
+
+<div class="card" onclick="startGame('career')">
+<div class="icon">🏆</div>Career Mode
+<small>Win championships</small>
+</div>
+
+<div class="card" onclick="startGame('free')">
+<div class="icon">🌆</div>Free Roam
+<small>Explore freely</small>
+</div>
+
+<div class="card" onclick="startGame('drift')">
+<div class="icon">💨</div>Drift Mode
+<small>Earn drift points</small>
+</div>
+
+<div class="card" onclick="startGame('drag')">
+<div class="icon">🚀</div>Drag Racing
+<small>Maximum acceleration</small>
+</div>
+
+<div class="card" onclick="startGame('time')">
+<div class="icon">⏱️</div>Time Trial
+<small>Beat the clock</small>
+</div>
+
+<div class="card" onclick="startGame('race')">
+<div class="icon">🏁</div>Quick Race
+<small>Race against traffic</small>
+</div>
+
+</div>
+
+<h3 class="section-title">GARAGE & COLLECTION</h3>
+
+<div class="grid">
+<div class="card" onclick="openScreen('garage')">
+<div class="icon">🔧</div>Garage
+</div>
+
+<div class="card" onclick="openScreen('cars')">
+<div class="icon">🚘</div>Car Collection
+</div>
+
+<div class="card" onclick="openScreen('custom')">
+<div class="icon">🎨</div>Customization
+</div>
+
+<div class="card" onclick="openScreen('upgrades')">
+<div class="icon">⚙️</div>Upgrade Shop
+</div>
+</div>
+
+<h3 class="section-title">PLAYER</h3>
+
+<div class="grid">
+<div class="card" onclick="dailyReward()">
+<div class="icon">🎁</div>Daily Rewards
+</div>
+
+<div class="card" onclick="openScreen('profile')">
+<div class="icon">👤</div>Player Profile
+</div>
+
+<div class="card" onclick="openScreen('settings')">
+<div class="icon">⚙️</div>Settings
+</div>
+
+<div class="card" onclick="showInfo('Multiplayer','Online matchmaking requires a multiplayer server. This build includes local solo gameplay.')">
+<div class="icon">🌐</div>Multiplayer
+<small>Online feature planned</small>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- GARAGE -->
+
+<div class="screen" id="garage">
+<div class="panel">
+<button class="secondary back" onclick="goHome()">← BACK</button>
+<h2>🏎️ PREMIUM GARAGE</h2>
+<div style="font-size:100px;text-align:center" id="garageCar">🏎️</div>
+<h2 id="garageName">Street Racer</h2>
+<div id="garageStats"></div>
+<button class="primary" onclick="startGame('free')">TEST DRIVE</button>
+<button class="secondary" onclick="openScreen('cars')">CAR COLLECTION</button>
+</div>
+</div>
+
+<!-- COLLECTION -->
+
+<div class="screen" id="cars">
+<div class="panel">
+<button class="secondary back" onclick="goHome()">← BACK</button>
+<h2>CAR COLLECTION</h2>
+<div class="grid" id="carGrid"></div>
+</div>
+</div>
+
+<!-- CUSTOMIZATION -->
+
+<div class="screen" id="custom">
+<div class="panel">
+<button class="secondary back" onclick="goHome()">← BACK</button>
+<h2>🎨 CUSTOMIZATION</h2>
+
+<div style="font-size:100px;text-align:center" id="customCar">🏎️</div>
+
+<div class="stat">BODY COLOR</div>
+<input type="color" id="paint" value="#00bfff" onchange="changePaint(this.value)">
+
+<div class="stat">PAINT FINISH</div>
+<select id="finish">
+<option>Gloss</option>
+<option>Metallic</option>
+<option>Matte</option>
+<option>Neon</option>
+</select>
+
+<div class="stat">WHEEL STYLE</div>
+<select id="wheels">
+<option>Sport</option>
+<option>Racing</option>
+<option>Classic</option>
+<option>Off-road</option>
+</select>
+
+<div class="stat">WINDOW TINT</div>
+<input type="range" min="0" max="100" value="50">
+
+<button class="primary" onclick="saveCustomization()">SAVE DESIGN</button>
+</div>
+</div>
+
+<!-- UPGRADES -->
+
+<div class="screen" id="upgrades">
+<div class="panel">
+<button class="secondary back" onclick="goHome()">← BACK</button>
+<h2>⚙️ PERFORMANCE SHOP</h2>
+<div id="upgradeList"></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+
+<div class="screen" id="settings">
+<div class="panel">
+<button class="secondary back" onclick="goHome()">← BACK</button>
+<h2>SETTINGS</h2>
+
+<div class="stat">Graphics Quality</div>
+<select id="graphics">
+<option>Low</option>
+<option selected>Medium</option>
+<option>High</option>
+<option>Ultra</option>
+</select>
+
+<div class="stat">Engine Sound Volume</div>
+<input type="range" min="0" max="100" value="70" id="volume">
+
+<div class="stat">Steering Sensitivity</div>
+<input type="range" min="1" max="10" value="5" id="sensitivity">
+
+<div class="stat">Control Type</div>
+<select id="controlType">
+<option>Buttons</option>
+<option>Keyboard</option>
+<option>Tilt</option>
+</select>
+
+<div class="stat">Frame Rate</div>
+<select id="fps">
+<option>30 FPS</option>
+<option selected>60 FPS</option>
+<option>120 FPS</option>
+</select>
+
+<button class="primary" onclick="saveSettings()">SAVE SETTINGS</button>
+</div>
+</div>
+
+<!-- PROFILE -->
+
+<div class="screen" id="profile">
+<div class="panel">
+<button class="secondary back" onclick="goHome()">← BACK</button>
+<h2>PLAYER PROFILE</h2>
+<div class="stat">Driver: <strong>Street Legend</strong></div>
+<div class="stat">Level: <strong id="level">1</strong></div>
+<div class="stat">Coins: <strong id="profileCoins"></strong></div>
+<div class="stat">Races completed: <strong id="races">0</strong></div>
+<div class="stat">Total distance: <strong id="distance">0 km</strong></div>
+<div class="stat">Best score: <strong id="best">0</strong></div>
+</div>
+</div>
+
+<!-- PAUSE -->
+
+<div class="screen" id="pause">
+<div class="panel" style="text-align:center;margin-top:15vh">
+<h2>GAME PAUSED</h2>
+<button class="primary" onclick="resumeGame()">RESUME</button>
+<button class="secondary" onclick="restartGame()">RESTART</button>
+<button class="danger" onclick="goHome()">EXIT TO MENU</button>
+</div>
+</div>
+
+<!-- GAME HUD -->
+
+<div id="hud">
+
+<div class="hud-top">
+<div class="hud-panel">
+<div id="modeText">CAREER MODE</div>
+<div>🏁 Distance: <span id="distanceHUD">0</span> m</div>
+<div>⭐ Score: <span id="scoreHUD">0</span></div>
+</div>
+
+<div class="hud-panel">
+<div>GEAR <strong id="gear">1</strong></div>
+<div id="rpm">RPM 1000</div>
+<div id="nitroBar"><div id="nitroFill"></div></div>
+</div>
+</div>
+
+<button id="pauseBtn" onclick="pauseGame()">Ⅱ PAUSE</button>
+
+<div class="speed">
+<span id="speed">0</span><br>
+<small>KM/H</small>
+</div>
+
+<div class="controls">
+
+<div class="control-group">
+<button class="ctrl" id="left">◀</button>
+<button class="ctrl" id="right">▶</button>
+</div>
+
+<div class="control-group">
+<button class="ctrl small" id="brake">▼</button>
+<button class="ctrl small" id="nitro">⚡</button>
+<button class="ctrl small" id="handbrake">✋</button>
+<button class="ctrl small" id="gas">▲</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+// =====================================
+// GAME DATA
+// =====================================
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let W,H;
+
+function resize() {
+    W = canvas.width = innerWidth * devicePixelRatio;
+    H = canvas.height = innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    W = innerWidth;
+    H = innerHeight;
+}
+
+resize();
+addEventListener("resize",resize);
+
+const cars = [
+    {name:"Street Racer",icon:"🏎️",price:0,power:220,top:220,accel:1.0,color:"#00bfff"},
+    {name:"Muscle Beast",icon:"🚙",price:2500,power:420,top:260,accel:1.3,color:"#ff3939"},
+    {name:"Super GT",icon:"🏎️",price:5000,power:600,top:320,accel:1.5,color:"#ffcc22"},
+    {name:"Hyper X",icon:"🚗",price:12000,power:950,top:380,accel:1.8,color:"#9d4dff"},
+    {name:"Electric Storm",icon:"⚡",price:18000,power:800,top:350,accel:2,color:"#31ffae"},
+    {name:"Classic Racer",icon:"🚘",price:8000,power:300,top:240,accel:1.1,color:"#eeeeee"},
+    {name:"Offroad King",icon:"🚙",price:10000,power:500,top:210,accel:1.2,color:"#bd8b44"}
+];
+
+let save = JSON.parse(localStorage.getItem("ultimateSave") || "null") || {
+    coins:5000,
+    owned:[0],
+    selected:0,
+    races:0,
+    distance:0,
+    best:0,
+    level:1,
+    upgrades:{Engine:0,Turbo:0,Brakes:0,Tires:0,Suspension:0}
+};
+
+function persist() {
+    localStorage.setItem("ultimateSave",JSON.stringify(save));
+    updateCoins();
+}
+
+function updateCoins() {
+    document.getElementById("coinDisplay").textContent=save.coins;
+}
+
+updateCoins();
+
+let mode="free";
+let running=false;
+let paused=false;
+
+let speed=0;
+let position=0;
+let steering=0;
+let roadOffset=0;
+let score=0;
+let nitro=100;
+let gear=1;
+let elapsed=0;
+let traffic=[];
+let particles=[];
+let last=0;
+let drift=false;
+let customColor="#00bfff";
+let raceOver=false;
+
+const keys={};
+const touch={
+    left:false,
+    right:false,
+    gas:false,
+    brake:false,
+    nitro:false,
+    handbrake:false
+};
+
+function selectedCar() {
+    return cars[save.selected];
+}
+
+// =====================================
+// SCREENS
+// =====================================
+
+function openScreen(id) {
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    document.getElementById("hud").style.display="none";
+    document.getElementById("game").style.display="none";
+
+    if(id==="garage") updateGarage();
+    if(id==="cars") updateCarGrid();
+    if(id==="upgrades") updateUpgrades();
+    if(id==="profile") updateProfile();
+}
+
+function goHome() {
+    running=false;
+    paused=false;
+    document.getElementById("hud").style.display="none";
+    document.getElementById("game").style.display="none";
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById("mainMenu").classList.add("active");
+    persist();
+}
+
+function showInfo(title,message) {
+    alert(title+"\n\n"+message);
+}
+
+// =====================================
+// CAR COLLECTION
+// =====================================
+
+function updateCarGrid() {
+    const grid=document.getElementById("carGrid");
+    grid.innerHTML="";
+
+    cars.forEach((car,i)=>{
+        let owned=save.owned.includes(i);
+
+        let div=document.createElement("div");
+        div.className="card";
+
+        div.innerHTML=`
+        <div class="icon">${car.icon}</div>
+        <strong>${car.name}</strong>
+        <small>${car.top} KM/H</small>
+        <small>${owned?"OWNED":"🪙 "+car.price}</small>
+        <button class="${owned?"primary":"secondary"}" style="margin-top:12px">
+        ${owned?(save.selected===i?"SELECTED":"SELECT"):"BUY"}
+        </button>`;
+
+        div.querySelector("button").onclick=()=>{
+            if(owned) {
+                save.selected=i;
+                customColor=car.color;
+                persist();
+                updateCarGrid();
+                toast(car.name+" selected");
+            } else if(save.coins>=car.price) {
+                save.coins-=car.price;
+                save.owned.push(i);
+                save.selected=i;
+                persist();
+                updateCarGrid();
+                toast("Vehicle purchased!");
+            } else {
+                toast("Not enough coins!");
+            }
+        };
+
+        grid.appendChild(div);
+    });
+}
+
+// =====================================
+// GARAGE
+// =====================================
+
+function updateGarage() {
+    const c=selectedCar();
+
+    document.getElementById("garageCar").textContent=c.icon;
+    document.getElementById("garageName").textContent=c.name;
+
+    document.getElementById("garageStats").innerHTML=`
+    <div class="stat">Power: <strong>${c.power+save.upgrades.Engine*30} HP</strong></div>
+    <div class="stat">Top speed: <strong>${c.top+save.upgrades.Engine*5} KM/H</strong></div>
+    <div class="stat">Acceleration: <strong>${c.accel}</strong></div>
+    <div class="stat">Transmission: <strong>Automatic</strong></div>`;
+}
+
+// =====================================
+// CUSTOMIZATION
+// =====================================
+
+function changePaint(color) {
+    customColor=color;
+    document.getElementById("customCar").style.filter="drop-shadow(0 0 20px "+color+")";
+}
+
+function saveCustomization() {
+    selectedCar().color=customColor;
+    selectedCar().finish=document.getElementById("finish").value;
+    selectedCar().wheels=document.getElementById("wheels").value;
+    persist();
+    toast("Vehicle design saved!");
+}
+
+// =====================================
+// UPGRADES
+// =====================================
+
+function updateUpgrades() {
+    const div=document.getElementById("upgradeList");
+
+    div.innerHTML="";
+
+    Object.keys(save.upgrades).forEach(name=>{
+        let level=save.upgrades[name];
+        let price=1000+level*1200;
+
+        let row=document.createElement("div");
+        row.className="card";
+        row.style.marginBottom="12px";
+
+        row.innerHTML=`
+        <h3>${name}</h3>
+        <p style="margin:12px">Level ${level}/5</p>
+        <button class="primary">UPGRADE 🪙 ${price}</button>`;
+
+        row.querySelector("button").onclick=()=>{
+            if(level>=5) return toast("Maximum level reached!");
+
+            if(save.coins<price) return toast("Not enough coins!");
+
+            save.coins-=price;
+            save.upgrades[name]++;
+            persist();
+            updateUpgrades();
+            toast(name+" upgraded!");
+        };
+
+        div.appendChild(row);
+    });
+}
+
+// =====================================
+// PLAYER PROFILE
+// =====================================
+
+function updateProfile() {
+    document.getElementById("profileCoins").textContent=save.coins;
+    document.getElementById("level").textContent=save.level;
+    document.getElementById("races").textContent=save.races;
+    document.getElementById("distance").textContent=save.distance.toFixed(1)+" km";
+    document.getElementById("best").textContent=save.best;
+}
+
+function dailyReward() {
+    let today=new Date().toDateString();
+
+    if(localStorage.getItem("dailyReward")===today) {
+        toast("Daily reward already collected!");
+        return;
+    }
+
+    save.coins+=1000;
+    localStorage.setItem("dailyReward",today);
+    persist();
+    toast("Daily reward: +1000 coins!");
+}
+
+// =====================================
+// SETTINGS
+// =====================================
+
+function saveSettings() {
+    let settings={
+        graphics:document.getElementById("graphics").value,
+        volume:document.getElementById("volume").value,
+        sensitivity:document.getElementById("sensitivity").value,
+        control:document.getElementById("controlType").value,
+        fps:document.getElementById("fps").value
+    };
+
+    localStorage.setItem("gameSettings",JSON.stringify(settings));
+    toast("Settings saved!");
+}
+
+let settings=JSON.parse(localStorage.getItem("gameSettings")||"null");
+
+if(settings) {
+    document.getElementById("graphics").value=settings.graphics;
+    document.getElementById("volume").value=settings.volume;
+    document.getElementById("sensitivity").value=settings.sensitivity;
+    document.getElementById("controlType").value=settings.control;
+    document.getElementById("fps").value=settings.fps;
+}
+
+// =====================================
+// GAME INITIALIZATION
+// =====================================
+
+function startGame(selectedMode) {
+
+    mode=selectedMode;
+    speed=0;
+    position=0;
+    steering=0;
+    score=0;
+    nitro=100;
+    gear=1;
+    elapsed=0;
+    roadOffset=0;
+    traffic=[];
+    particles=[];
+    raceOver=false;
+    paused=false;
+
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+
+    document.getElementById("game").style.display="block";
+    document.getElementById("hud").style.display="block";
+
+    document.getElementById("modeText").textContent=mode.toUpperCase()+" MODE";
+
+    running=true;
+
+    spawnTraffic();
+
+    last=performance.now();
+    requestAnimationFrame(loop);
+}
+
+function restartGame() {
+    startGame(mode);
+}
+
+function pauseGame() {
+    if(!running)return;
+
+    running=false;
+    paused=true;
+    openScreen("pause");
+}
+
+function resumeGame() {
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById("game").style.display="block";
+    document.getElementById("hud").style.display="block";
+
+    paused=false;
+    running=true;
+    last=performance.now();
+
+    requestAnimationFrame(loop);
+}
+
+// =====================================
+// INPUT SYSTEM
+// =====================================
+
+addEventListener("keydown",e=>{
+    keys[e.key.toLowerCase()]=true;
+
+    if(e.key==="Escape" && running)pauseGame();
+});
+
+addEventListener("keyup",e=>{
+    keys[e.key.toLowerCase()]=false;
+});
+
+function bindControl(id,name) {
+    let el=document.getElementById(id);
+
+    el.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        touch[name]=true;
+        el.setPointerCapture(e.pointerId);
+    });
+
+    ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
+        el.addEventListener(event,()=>{
+            touch[name]=false;
+        });
+    });
+}
+
+bindControl("left","left");
+bindControl("right","right");
+bindControl("gas","gas");
+bindControl("brake","brake");
+bindControl("nitro","nitro");
+bindControl("handbrake","handbrake");
+
+// =====================================
+// TRAFFIC
+// =====================================
+
+function spawnTraffic() {
+    for(let i=0;i<5;i++) {
+        traffic.push({
+            x:(Math.random()-.5)*1.45,
+            z:i*350+500,
+            color:["#e52c39","#e7e9ef","#29c7a5","#e6a42b"][i%4]
+        });
+    }
+}
+
+// =====================================
+// DRAWING HELPERS
+// =====================================
+
+function polygon(points,color) {
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0],points[0][1]);
+
+    for(let p of points.slice(1))ctx.lineTo(p[0],p[1]);
+
+    ctx.closePath();
+    ctx.fill();
+}
+
+function roadCurve(z) {
+    return Math.sin((position+z)*.00045)*W*.09;
+}
+
+function drawBackground() {
+
+    let sky=ctx.createLinearGradient(0,0,0,H*.65);
+
+    sky.addColorStop(0,"#102947");
+    sky.addColorStop(1,"#77a9c3");
+
+    ctx.fillStyle=sky;
+    ctx.fillRect(0,0,W,H*.65);
+
+    ctx.fillStyle="#d8b16d";
+    ctx.beginPath();
+    ctx.arc(W*.8,H*.16,35,0,Math.PI*2);
+    ctx.fill();
+
+    polygon([
+        [0,H*.53],[W*.16,H*.28],[W*.33,H*.54],
+        [W*.53,H*.25],[W*.72,H*.54],
+        [W*.9,H*.31],[W,H*.52],[W,H*.7],[0,H*.7]
+    ],"#334e59");
+
+    ctx.fillStyle="#244b3d";
+    ctx.fillRect(0,H*.55,W,H*.45);
+}
+
+function drawRoad() {
+
+    const horizon=H*.52;
+    const center=W/2;
+    const roadWidth=W*.92;
+
+    polygon([
+        [center-roadWidth*.06,horizon],
+        [center+roadWidth*.06,horizon],
+        [W*1.8,H],
+        [-W*.8,H]
+    ],"#353a42");
+
+    // Road shoulders
+    polygon([
+        [center-roadWidth*.065,horizon],
+        [center-roadWidth*.06,horizon],
+        [0,H],
+        [-W*.1,H]
+    ],"#a8a8a8");
+
+    polygon([
+        [center+roadWidth*.06,horizon],
+        [center+roadWidth*.065,horizon],
+        [W*1.1,H],
+        [W,H]
+    ],"#a8a8a8");
+
+    // Lane markings
+
+    for(let i=0;i<30;i++) {
+        let z=(i*90+roadOffset%90)/2700;
+        let perspective=z*z;
+
+        let y=horizon+perspective*(H-horizon);
+        let width=roadWidth*perspective*.006;
+
+        let curve=roadCurve(z*1800);
+        let x=center+curve;
+
+        ctx.fillStyle="#e8e8e8";
+
+        ctx.fillRect(x-width,y,Math.max(1,width*2),Math.max(2,perspective*30));
+    }
+
+    // Roadside trees and poles
+
+    for(let i=0;i<20;i++) {
+        let z=(i*110+roadOffset%110)/2200;
+        let p=z*z;
+        let y=horizon+p*(H-horizon);
+        let size=12+p*65;
+        let curve=roadCurve(z*1700);
+        let x=center+curve;
+
+        [-1,1].forEach(side=>{
+            let tx=x+side*(W*.09+p*W*.38);
+
+            ctx.fillStyle="#433a2c";
+            ctx.fillRect(tx-size*.1,y-size*.6,size*.2,size*.65);
+
+            ctx.fillStyle="#164b32";
+            ctx.beginPath();
+            ctx.arc(tx,y-size*.7,size*.45,0,Math.PI*2);
+            ctx.fill();
+        });
+    }
+}
+
+// =====================================
+// CAR DRAWING
+// =====================================
+
+function drawCar(x,y,width,color,isPlayer=false) {
+
+    ctx.save();
+    ctx.translate(x,y);
+
+    // Shadow
+
+    ctx.fillStyle="#0008";
+    ctx.beginPath();
+    ctx.ellipse(0,width*.45,width*.65,width*.18,0,0,Math.PI*2);
+    ctx.fill();
+
+    // Wheels
+
+    ctx.fillStyle="#101216";
+
+    ctx.fillRect(-width*.53,-width*.05,width*.2,width*.55);
+    ctx.fillRect(width*.33,-width*.05,width*.2,width*.55);
+
+    ctx.fillRect(-width*.53,width*.42,width*.2,width*.32);
+    ctx.fillRect(width*.33,width*.42,width*.2,width*.32);
+
+    // Body
+
+    polygon([
+        [-width*.35,width*.48],
+        [-width*.48,width*.12],
+        [-width*.34,-width*.28],
+        [-width*.23,-width*.52],
+        [width*.23,-width*.52],
+        [width*.34,-width*.28],
+        [width*.48,width*.12],
+        [width*.35,width*.48]
+    ],color);
+
+    // Glass
+
+    polygon([
+        [-width*.26,-width*.23],
+        [-width*.19,-width*.43],
+        [width*.19,-width*.43],
+        [width*.26,-width*.23]
+    ],"#152e42");
+
+    // Windshield reflection
+
+    ctx.fillStyle="#ffffff55";
+    ctx.fillRect(-width*.13,-width*.4,width*.07,width*.14);
+
+    // Lights
+
+    ctx.fillStyle="#ff3333";
+    ctx.fillRect(-width*.33,width*.31,width*.17,width*.08);
+    ctx.fillRect(width*.16,width*.31,width*.17,width*.08);
+
+    if(isPlayer) {
+        ctx.shadowColor=color;
+        ctx.shadowBlur=20;
+        ctx.strokeStyle="#ffffff66";
+        ctx.lineWidth=2;
+        ctx.strokeRect(-width*.36,-width*.4,width*.72,width*.8);
+    }
+
+    ctx.restore();
+}
+
+function drawTraffic() {
+
+    traffic.sort((a,b)=>b.z-a.z);
+
+    traffic.forEach(car=>{
+        let relative=car.z;
+
+        if(relative<0)return;
+
+        let p=1/(1+relative*.001);
+        let y=H*.52+p*p*H*.48;
+        let x=W/2+roadCurve(relative)-position*0.00001+
+        car.x*W*.42*p;
+
+        let width=15+p*65;
+
+        drawCar(x,y,width,car.color);
+    });
+}
+
+// =====================================
+// GAME UPDATE
+// =====================================
+
+function update(dt) {
+
+    elapsed+=dt;
+
+    let gas=keys["w"]||keys["arrowup"]||touch.gas;
+    let brake=keys["s"]||keys["arrowdown"]||touch.brake;
+    let left=keys["a"]||keys["arrowleft"]||touch.left;
+    let right=keys["d"]||keys["arrowright"]||touch.right;
+    let boost=keys["shift"]||touch.nitro;
+    let handbrake=keys[" "]||touch.handbrake;
+
+    const car=selectedCar();
+
+    let maxSpeed=car.top+save.upgrades.Engine*5;
+    let accel=car.accel+save.upgrades.Turbo*.15;
+
+    if(gas) speed+=accel*50*dt;
+    else speed-=13*dt;
+
+    if(brake)speed-=120*dt;
+
+    if(boost && nitro>0 && speed>10) {
+        speed+=120*dt;
+        nitro-=25*dt;
+    } else {
+        nitro=Math.min(100,nitro+5*dt);
+    }
+
+    if(handbrake) {
+        speed-=20*dt;
+        drift=true;
+        score+=Math.abs(steering)*speed*dt*.8;
+    } else {
+        drift=false;
+    }
+
+    speed=Math.max(0,Math.min(maxSpeed+(boost?35:0),speed));
+
+    let sensitivity=Number(document.getElementById("sensitivity").value)/5;
+
+    if(left) steering-=3.2*dt*sensitivity;
+    if(right) steering+=3.2*dt*sensitivity;
+
+    steering*=Math.pow(.92,dt*60);
+    steering=Math.max(-1,Math.min(1,steering));
+
+    position+=speed*dt*2.5;
+    roadOffset+=speed*dt*.8;
+
+    if(speed>10) {
+        let shift=Math.floor(speed/(maxSpeed/6))+1;
+        gear=Math.min(6,Math.max(1,shift));
+    }
+
+    // Traffic movement
+
+    traffic.forEach(car=>{
+        car.z-=speed*dt*.75;
+
+        let difference=Math.abs(car.x*W*.4-steering*W*.35);
+
+        if(car.z<55 && car.z>-15 && difference<W*.07 && speed>35) {
+            speed*=.35;
+            score=Math.max(0,score-100);
+            car.z=-500;
+            toast("COLLISION!");
+        }
+    });
+
+    traffic=traffic.filter(c=>c.z>-100);
+
+    if(traffic.length<6) {
+        traffic.push({
+            x:(Math.random()-.5)*1.5,
+            z:1000+Math.random()*1000,
+            color:["#ff3333","#ffffff","#35c5b0","#f2b62e"][Math.floor(Math.random()*4)]
+        });
+    }
+
+    if(speed>30) score+=speed*dt*.1;
+
+    // Mode goals
+
+    if(mode==="drift" && drift) {
+        score+=speed*dt*.5;
+    }
+
+    // HUD
+
+    document.getElementById("speed").textContent=Math.floor(speed);
+    document.getElementById("gear").textContent=gear;
+    document.getElementById("rpm").textContent="RPM "+Math.floor(1000+speed*30);
+    document.getElementById("nitroFill").style.width=nitro+"%";
+    document.getElementById("scoreHUD").textContent=Math.floor(score);
+    document.getElementById("distanceHUD").textContent=Math.floor(position);
+
+    if(mode==="time" && elapsed>=60) finishRace();
+    if(mode==="drag" && position>=400) finishRace();
+    if(mode==="career" && position>=3000) finishRace();
+}
+
+// =====================================
+// RENDER LOOP
+// =====================================
+
+function loop(timestamp) {
+
+    if(!running)return;
+
+    let dt=Math.min((timestamp-last)/1000,.04);
+    last=timestamp;
+
+    update(dt);
+
+    ctx.clearRect(0,0,W,H);
+
+    drawBackground();
+    drawRoad();
+    drawTraffic();
+
+    let car=selectedCar();
+
+    let playerX=W/2+steering*W*.32;
+    let playerY=H*.79;
+    let playerWidth=Math.min(W*.17,110);
+
+    drawCar(playerX,playerY,playerWidth,car.color,true);
+
+    // Drift smoke
+
+    if(drift && speed>30) {
+        for(let i=0;i<2;i++) {
+            ctx.fillStyle="#dddddd33";
+            ctx.beginPath();
+            ctx.arc(playerX+(Math.random()-.5)*100,
+                playerY+20+Math.random()*25,
+                Math.random()*15+5,0,Math.PI*2);
+            ctx.fill();
+        }
+    }
+
+    requestAnimationFrame(loop);
+}
+
+// =====================================
+// FINISH RACE
+// =====================================
+
+function finishRace() {
+
+    if(raceOver)return;
+
+    raceOver=true;
+    running=false;
+
+    let reward=Math.floor(300+score*.5);
+
+    if(mode==="career")reward+=500;
+
+    save.coins+=reward;
+    save.races++;
+    save.distance+=position/1000;
+    save.best=Math.max(save.best,Math.floor(score));
+    save.level=Math.floor(save.races/3)+1;
+
+    persist();
+
+    setTimeout(()=>{
+        alert(
+            "RACE COMPLETED!\n\n"+
+            "Score: "+Math.floor(score)+
+            "\nReward: "+reward+" coins"
+        );
+
+        goHome();
+    },100);
+}
+
+// =====================================
+// UTILITIES
+// =====================================
+
+function toast(message) {
+    const t=document.getElementById("toast");
+    t.textContent=message;
+    t.style.display="block";
+
+    clearTimeout(t.timer);
+
+    t.timer=setTimeout(()=>{
+        t.style.display="none";
+    },2000);
+}
+
+document.addEventListener("visibilitychange",()=>{
+    if(document.hidden && running)pauseGame();
+});
+
+window.addEventListener("beforeunload",persist);
+
+</script>
+
+</body>
+</html>
